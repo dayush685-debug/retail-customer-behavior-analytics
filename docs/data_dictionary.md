@@ -1,4 +1,4 @@
-# Data and Metrics
+# Data Dictionary
 
 ## Source
 
@@ -54,10 +54,12 @@ The raw file also has `promo_code_used`. It equals `discount_applied` on every r
 
 | Metric | Definition | Read it as |
 |---|---|---|
-| Revenue | `SUM(purchase_amount)` | Total of this snapshot, not of a period |
-| Sales | `COUNT(customer_id)` | Recorded purchases; equals customers here |
-| Average purchase | `AVG(purchase_amount)` | Spend per recorded purchase, not per customer over time |
-| Average rating | `AVG(review_rating)` | Includes 37 imputed values |
+| Recorded purchase value | `SUM(purchase_amount)` | Total of one purchase per customer. Not company revenue: there is no period, and earlier purchases have no amounts |
+| Customer count | `COUNT(DISTINCT customer_id)` | Also the number of recorded purchases, because each customer has one |
+| Average purchase amount | `AVG(purchase_amount)` | Spend per recorded purchase, not per customer over time |
+| Average review rating | `AVG(review_rating)` | Includes 37 imputed values |
+| Discounted purchase % | Discounted purchases divided by all purchases | Share of recorded purchases, not of value |
+| Subscription % | Subscribers divided by all customers | Follows row order in this file |
 | Repeat buyer | `previous_purchases > 5` | A count without dates, not measured retention |
 | Customer segment | Bands of `previous_purchases` | A proxy for loyalty |
 | Purchase frequency | Interval implied by the label | A stated habit, not a measured gap |
@@ -74,6 +76,6 @@ The raw file also has `promo_code_used`. It equals `discount_applied` on every r
 |---|---|
 | Lifetime value | Amounts and dates of past orders |
 | Retention or churn | Order dates |
-| Whether discounts create extra sales | A randomized comparison, list prices and visits without a purchase |
+| Whether discounts create extra purchases | A randomized comparison, list prices and visits without a purchase |
 | Whether subscribing changes spend | Subscription start dates and later orders |
 | Profitability | Unit costs, returns and shipping costs |

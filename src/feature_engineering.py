@@ -5,6 +5,10 @@ import pandas as pd
 AGE_GROUP_LABELS = ["Young Adult", "Adult", "Middle-Aged", "Senior"]
 SEGMENT_LABELS = ["First-Time", "New", "Returning", "Loyal"]
 
+# Business definitions taken from the brief, not derived from the data.
+LOYAL_ABOVE = 10  # Previous purchases.
+REPEAT_BUYER_ABOVE = 5  # Previous purchases.
+
 # Representative intervals, not observed gaps between purchases.
 FREQUENCY_DAYS = {
     "Weekly": 7,
@@ -39,12 +43,15 @@ def add_purchase_frequency_days(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def add_customer_segment(df: pd.DataFrame) -> pd.DataFrame:
-    """Segment by previous purchases: 0, 1, 2 to 10, and more than 10."""
+    """Segment by previous purchases: 0, 1, 2 to 10, and more than 10.
+
+    The bins leave no gaps, so every valid count falls in exactly one segment.
+    """
     previous = df["previous_purchases"]
     if previous.isna().any() or (previous < 0).any():
         raise ValueError("previous_purchases must be present and not negative")
     segment = pd.cut(
-        previous, bins=[-1, 0, 1, 10, float("inf")], labels=SEGMENT_LABELS
+        previous, bins=[-1, 0, 1, LOYAL_ABOVE, float("inf")], labels=SEGMENT_LABELS
     )
     return df.assign(customer_segment=segment)
 

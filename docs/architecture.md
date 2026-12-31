@@ -1,33 +1,40 @@
-# Database Guide
+# Architecture
 
-## Setup
-
-The project was built on PostgreSQL 18.7 on port 5433. Any recent server works; set its details in `.env`.
-
-```powershell
-# Optional: start a portable server that is not installed as a service
-powershell -ExecutionPolicy Bypass -File scripts\local_postgres.ps1 start -Root <folder with pgsql and data>
-
-# First time only, on an empty server, after filling in .env
-.venv\Scripts\python scripts\create_database.py
-
-# Load the data, run the analysis and run all tests
-.venv\Scripts\python src\load_to_postgres.py
-.venv\Scripts\python src\run_sql_analysis.py
-.venv\Scripts\python -m pytest
+```mermaid
+flowchart LR
+    RAW[Raw CSV] --> PIPE[run_pipeline.py]
+    PIPE --> CSV[Cleaned CSV]
+    CSV --> LOAD[load_to_postgres.py]
+    LOAD --> DB[(PostgreSQL)]
+    DB --> SQL[run_sql_analysis.py]
+    DB --> PBI[Power BI]
+    PBI --> CMP[compare_dax_to_sql.py]
+    DB --> CMP
+    CSV --> STAT[insight_statistics.py]
+    CSV --> FIG[make_figures.py]
 ```
 
-**pgAdmin:** register a server with host `localhost`, port `5433`, database `customer_behavior` and user `retail_reader`. The password is `DB_READER_PASSWORD` in `.env`.
+## Components
 
-## Credentials
+| Module in `src/` | Responsibility | Output |
+|---|---|---|
+| `dataset.py` | Project paths and access to the cleaned data | None |
+| `data_cleaning.py` | Schema, types, duplicates, missing ratings, redundant column | None |
+| `feature_engineering.py` | Derived columns and the business definitions behind them | None |
+| `validation.py` | Quality, feature and reconciliation checks | None |
+| `run_pipeline.py` | Runs the steps above in order | Cleaned CSV, `data_quality_report.md` |
+| `database.py` | Connections and reading of named queries | None |
+| `load_to_postgres.py` | Loads and verifies the table | `customer` table |
+| `run_sql_analysis.py` | Runs `sql/business_analysis.sql` | `sql_analysis_results.md` |
+| `insight_statistics.py` | Statistical tests | `insight_statistics.md` |
+| `make_figures.py` | Report figures | `reports/figures/` |
+| `compare_dax_to_sql.py` | Compares dashboard measures with SQL | `dax_validation.md` |
 
-Passwords belong only in `.env`, which Git ignores. A connection string has this form:
+The files are scripts run from the project folder, not an installable package.
 
-```text
-postgresql+psycopg://user:password@host:port/database
-```
+## Database access
 
-The code builds it with SQLAlchemy's `URL.create`, which handles special characters in passwords.
+Passwords belong only in `.env`, which Git ignores. `.env.example` lists the required settings without values.
 
 | Role | Access | Used by |
 |---|---|---|
@@ -53,11 +60,11 @@ Loading runs in one transaction: empty the table, insert, verify, commit. If ver
 
 ## Performance
 
-`EXPLAIN` shows the plan PostgreSQL would choose. `EXPLAIN ANALYZE` also runs the query and reports real timings. Results from [`sql/performance_analysis.sql`](../sql/performance_analysis.sql):
+Execution plans and timings from [`sql/performance_analysis.sql`](../sql/performance_analysis.sql):
 
 | Test | Index | Plan | Data pages read | Execution time |
 |---|---|---|---:|---:|
-| Revenue by category, 3,900 rows | None | Sequential scan | 77 | 1.4 ms |
+| Purchase value by category, 3,900 rows | None | Sequential scan | 77 | 1.4 ms |
 | Same query | On `category` | Sequential scan; index ignored | 77 | 1.0 ms |
 | One state, 3,900 rows | None | Sequential scan | 77 | 0.4 ms |
 | Same query | On `location` | Bitmap index scan | 44 | 0.3 ms |
@@ -67,15 +74,3 @@ Loading runs in one transaction: empty the table, insert, verify, commit. If ver
 These are single runs, so small timing differences are noise. The 390,000-row table repeats the same rows 100 times, for timing only.
 
 **Decision: keep only the primary key.** The ten business queries mostly read the whole table, so an index does not help them. An index helps when a query needs a small share of a large table. Reconsider this if the data grows and filtered queries become slow.
-
-Other practices used: name only the needed columns instead of `SELECT *`, filter before grouping, and calculate several measures in one scan.
-
-## Other databases
-
-| Database | Driver | Default port | Example URL prefix |
-|---|---|---:|---|
-| PostgreSQL | psycopg | 5432 | `postgresql+psycopg://` |
-| MySQL | PyMySQL | 3306 | `mysql+pymysql://` |
-| SQL Server | pyodbc | 1433 | `mssql+pyodbc://` |
-
-`FILTER` and `STRING_AGG(DISTINCT ... ORDER BY ...)` are not portable to all of these and would need rewriting.

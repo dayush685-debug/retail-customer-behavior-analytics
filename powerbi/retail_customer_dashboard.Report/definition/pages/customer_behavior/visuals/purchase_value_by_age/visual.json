@@ -1,6 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
-  "name": "revenue_by_age",
+  "name": "purchase_value_by_age",
   "position": {
     "x": 24,
     "y": 176,
@@ -42,11 +42,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Revenue Share %"
+                  "Property": "Purchase Value Share %"
                 }
               },
-              "queryRef": "customer.Revenue Share %",
-              "nativeQueryRef": "Revenue Share %"
+              "queryRef": "customer.Purchase Value Share %",
+              "nativeQueryRef": "Purchase Value Share %"
             },
             {
               "field": {
@@ -56,11 +56,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Sales"
+                  "Property": "Customer Count"
                 }
               },
-              "queryRef": "customer.Sales",
-              "nativeQueryRef": "Sales"
+              "queryRef": "customer.Customer Count",
+              "nativeQueryRef": "Customer Count"
             },
             {
               "field": {
@@ -88,11 +88,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Total Revenue"
+                  "Property": "Recorded Purchase Value"
                 }
               },
-              "queryRef": "customer.Total Revenue",
-              "nativeQueryRef": "Total Revenue"
+              "queryRef": "customer.Recorded Purchase Value",
+              "nativeQueryRef": "Recorded Purchase Value"
             }
           ]
         }
@@ -265,7 +265,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue by age group (USD)'"
+                  "Value": "'Purchase value by age group (USD)'"
                 }
               }
             },
@@ -310,7 +310,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bar chart of revenue by age group'"
+                  "Value": "'Bar chart of recorded purchase value by age group'"
                 }
               }
             }

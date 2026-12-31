@@ -1,6 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
-  "name": "revenue_by_category",
+  "name": "purchase_value_by_category",
   "position": {
     "x": 416,
     "y": 192,
@@ -42,11 +42,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Revenue Share %"
+                  "Property": "Purchase Value Share %"
                 }
               },
-              "queryRef": "customer.Revenue Share %",
-              "nativeQueryRef": "Revenue Share %"
+              "queryRef": "customer.Purchase Value Share %",
+              "nativeQueryRef": "Purchase Value Share %"
             },
             {
               "field": {
@@ -56,11 +56,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Sales"
+                  "Property": "Customer Count"
                 }
               },
-              "queryRef": "customer.Sales",
-              "nativeQueryRef": "Sales"
+              "queryRef": "customer.Customer Count",
+              "nativeQueryRef": "Customer Count"
             },
             {
               "field": {
@@ -88,11 +88,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Total Revenue"
+                  "Property": "Recorded Purchase Value"
                 }
               },
-              "queryRef": "customer.Total Revenue",
-              "nativeQueryRef": "Total Revenue"
+              "queryRef": "customer.Recorded Purchase Value",
+              "nativeQueryRef": "Recorded Purchase Value"
             }
           ]
         }
@@ -107,7 +107,7 @@
                     "Entity": "customer"
                   }
                 },
-                "Property": "Total Revenue"
+                "Property": "Recorded Purchase Value"
               }
             },
             "direction": "Descending"
@@ -265,7 +265,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue by product category (USD)'"
+                  "Value": "'Purchase value by product category (USD)'"
                 }
               }
             },
@@ -310,7 +310,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Column chart of revenue by product category'"
+                  "Value": "'Column chart of recorded purchase value by product category'"
                 }
               }
             }
@@ -345,7 +345,7 @@
                 "Entity": "customer"
               }
             },
-            "Property": "Total Revenue"
+            "Property": "Recorded Purchase Value"
           }
         },
         "type": "Advanced"
@@ -359,7 +359,7 @@
                 "Entity": "customer"
               }
             },
-            "Property": "Revenue Share %"
+            "Property": "Purchase Value Share %"
           }
         },
         "type": "Advanced"
@@ -373,7 +373,7 @@
                 "Entity": "customer"
               }
             },
-            "Property": "Sales"
+            "Property": "Customer Count"
           }
         },
         "type": "Advanced"

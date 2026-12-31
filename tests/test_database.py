@@ -53,27 +53,28 @@ def test_reader_cannot_change_data(reader):
     ("age", 5), ("purchase_amount", 0), ("review_rating", 6),
     ("gender", "'Unknown'"), ("location", "NULL"), ("customer_id", 2),
 ])
-def test_constraints_reject_bad_values(reader, column, bad_value):
-    with get_engine("owner").connect() as owner:  # Never committed.
-        with pytest.raises(IntegrityError):
-            owner.execute(text(f"UPDATE customer SET {column} = {bad_value} WHERE customer_id = 1"))
+@pytest.mark.usefixtures("reader")
+def test_constraints_reject_bad_values(column, bad_value):
+    statement = text(f"UPDATE customer SET {column} = {bad_value} WHERE customer_id = 1")
+    with get_engine("owner").connect() as owner, pytest.raises(IntegrityError):
+        owner.execute(statement)  # Never committed.
 
 
 # Each query is compared with a separate pandas calculation.
 
 @pytest.mark.parametrize("name, column", [
-    ("q01_revenue_by_gender", "gender"),
+    ("q01_purchase_value_by_gender", "gender"),
     ("q05_subscription_summary", "subscription_status"),
-    ("q10_revenue_by_age_group", "age_group"),
-    ("s02_revenue_by_category", "category"),
+    ("q10_purchase_value_by_age_group", "age_group"),
+    ("s02_purchase_value_by_category", "category"),
 ])
-def test_revenue_breakdowns(reader, df, name, column):
+def test_purchase_value_breakdowns(reader, df, name, column):
     result = run(reader, name).set_index(column)
     grouped = df.groupby(column)["purchase_amount"]
-    assert result["revenue"].to_dict() == grouped.sum().to_dict()
+    assert result["purchase_value"].to_dict() == grouped.sum().to_dict()
     assert result["average_purchase"].to_dict() == pytest.approx(
         grouped.mean().to_dict(), abs=0.0051)
-    assert result["revenue"].sum() == df["purchase_amount"].sum()
+    assert result["purchase_value"].sum() == df["purchase_amount"].sum()
 
 
 def test_q02_discounted_at_or_above_average(reader, df):
@@ -108,15 +109,17 @@ def test_q07_segments_include_the_empty_one(reader, df):
     expected = df["customer_segment"].value_counts().reindex(result.index, fill_value=0)
     assert result.to_dict() == expected.to_dict()
     assert result["First-Time"] == 0
+    assert result.sum() == len(df)  # Every customer falls in exactly one segment.
 
 
 def test_q08_top_three(reader, df):
-    counts = df.groupby(["category", "item_purchased"]).size().rename("sales").reset_index()
-    counts = counts.sort_values(["category", "sales", "item_purchased"],
+    counts = df.groupby(["category", "item_purchased"]).size().rename("purchases").reset_index()
+    counts = counts.sort_values(["category", "purchases", "item_purchased"],
                                 ascending=[True, False, True])
     expected = counts.groupby("category").head(3)
     result = run(reader, "q08_top_three_products_per_category")
-    assert result[["category", "item_purchased", "sales"]].values.tolist() == expected.values.tolist()
+    columns = ["category", "item_purchased", "purchases"]
+    assert result[columns].values.tolist() == expected[columns].values.tolist()
 
 
 def test_q09_repeat_buyers(reader, df):
@@ -135,16 +138,16 @@ def test_supporting_queries(reader, df):
         df.groupby("purchase_frequency_days").size().to_dict())
 
 
-def test_category_sales_per_product(reader, df):
+def test_category_purchases_per_product(reader, df):
     grouped = df.groupby("category")
     expected = grouped.size() / grouped["item_purchased"].nunique()
-    result = run(reader, "s02_revenue_by_category").set_index("category")["sales_per_product"]
-    assert result.to_dict() == pytest.approx(expected.to_dict(), abs=0.051)
+    result = run(reader, "s02_purchase_value_by_category").set_index("category")
+    assert result["purchases_per_product"].to_dict() == pytest.approx(expected.to_dict(), abs=0.051)
 
 
 def test_headline_totals(reader, df):
     row = run(reader, "s04_headline_totals").iloc[0]
-    assert (row["sales"], row["revenue"]) == (len(df), df["purchase_amount"].sum())
+    assert (row["purchases"], row["purchase_value"]) == (len(df), df["purchase_amount"].sum())
     assert row["average_purchase"] == pytest.approx(df["purchase_amount"].mean(), abs=0.0051)
     assert row["discounted_pct"] == pytest.approx(
         100 * df["discount_applied"].eq("Yes").mean(), abs=0.051)
@@ -153,5 +156,5 @@ def test_headline_totals(reader, df):
 def test_discounts_among_men(reader, df):
     men = df[df["gender"] == "Male"].groupby("discount_applied")["purchase_amount"]
     result = run(reader, "s05_discount_comparison_among_men").set_index("discount_applied")
-    assert result["revenue"].to_dict() == men.sum().to_dict()
+    assert result["purchase_value"].to_dict() == men.sum().to_dict()
     assert result["average_purchase"].to_dict() == pytest.approx(men.mean().to_dict(), abs=0.0051)

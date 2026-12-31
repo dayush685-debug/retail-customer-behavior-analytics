@@ -183,7 +183,8 @@ def test_raw_file_is_the_documented_version():
 @needs_data
 def test_real_data_passes_every_check(real):
     before, after, _ = real
-    checks = v.check_quality(after) + v.check_features(after) + v.check_reconciliation(before, after)
+    checks = (v.check_quality(after) + v.check_features(after)
+              + v.check_reconciliation(before, after))
     assert [c for c in checks if not c.passed] == []
 
 

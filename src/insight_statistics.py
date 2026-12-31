@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from dataset import REPORTS, load_clean
+from feature_engineering import LOYAL_ABOVE, REPEAT_BUYER_ABOVE
 
 REPORT_PATH = REPORTS / "insight_statistics.md"
 SHUFFLES = 5_000
@@ -142,9 +143,10 @@ def rate_tests(df: pd.DataFrame, rng: np.random.Generator) -> list[str]:
         ("Discount rate by product, men only",
          men["discount_applied"].eq("Yes"), men["item_purchased"]),
         ("Repeat buyer rate by subscription",
-         df["previous_purchases"].gt(5), df["subscription_status"]),
+         df["previous_purchases"].gt(REPEAT_BUYER_ABOVE), df["subscription_status"]),
         ("Repeat buyer rate by subscription, discounted men",
-         discounted_men["previous_purchases"].gt(5), discounted_men["subscription_status"]),
+         discounted_men["previous_purchases"].gt(REPEAT_BUYER_ABOVE),
+         discounted_men["subscription_status"]),
     ]
     rows = []
     for name, values, groups in tests:
@@ -186,7 +188,8 @@ def generation_section(df: pd.DataFrame, rng: np.random.Generator) -> list[str]:
         "size of a band depends only on its cut-off.", "",
         "| Band | Expected from an even spread | Observed |", "|---|---:|---:|",
         *[f"| More than {cut} ({name}) | {(50 - cut) / 50:.1%} | {previous.gt(cut).mean():.1%} |"
-          for cut, name in ((5, "repeat buyer"), (10, "Loyal"), (40, "possible top tier"))], "",
+          for cut, name in ((REPEAT_BUYER_ABOVE, "repeat buyer"), (LOYAL_ABOVE, "Loyal"),
+                            (40, "possible top tier"))], "",
     ]
     return lines
 

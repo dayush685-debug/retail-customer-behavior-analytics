@@ -42,11 +42,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Total Revenue"
+                  "Property": "Recorded Purchase Value"
                 }
               },
-              "queryRef": "customer.Total Revenue",
-              "nativeQueryRef": "Total Revenue"
+              "queryRef": "customer.Recorded Purchase Value",
+              "nativeQueryRef": "Recorded Purchase Value"
             },
             {
               "field": {
@@ -56,11 +56,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Sales"
+                  "Property": "Customer Count"
                 }
               },
-              "queryRef": "customer.Sales",
-              "nativeQueryRef": "Sales"
+              "queryRef": "customer.Customer Count",
+              "nativeQueryRef": "Customer Count"
             }
           ]
         },

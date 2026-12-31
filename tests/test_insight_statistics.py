@@ -5,7 +5,11 @@ import pandas as pd
 import pytest
 
 from insight_statistics import (
-    detectable_difference, holm, is_leading_block, mean_difference, permutation_test,
+    detectable_difference,
+    holm,
+    is_leading_block,
+    mean_difference,
+    permutation_test,
     uniform_p_value,
 )
 

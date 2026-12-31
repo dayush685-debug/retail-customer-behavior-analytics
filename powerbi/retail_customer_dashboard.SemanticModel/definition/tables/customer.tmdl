@@ -2,20 +2,14 @@
 table customer
 	lineageTag: 7aefbc75-0fad-43eb-976a-bace45dea165
 
-	/// Recorded purchase amount in this snapshot.
-	measure 'Total Revenue' = SUM(customer[purchase_amount])
+	/// Sum of the one recorded purchase per customer. Not company revenue: the snapshot has no period.
+	measure 'Recorded Purchase Value' = SUM(customer[purchase_amount])
 		displayFolder: Core
 		lineageTag: 0d772708-540d-4ba1-b43a-e630315c9aed
 
 		formatStringDefinition = """" & FORMAT(SELECTEDMEASURE(), "$#,0", "en-US") & """"
 
-	/// Number of recorded purchases. Equals Customer Count here because each customer has one row.
-	measure Sales = COUNT(customer[customer_id])
-		formatString: #,0
-		displayFolder: Core
-		lineageTag: fb0b0a9c-f07f-432c-82ed-72ec9d61ae2d
-
-	/// Number of different customers.
+	/// Number of customers. Equals the number of recorded purchases, because each customer has one.
 	measure 'Customer Count' = DISTINCTCOUNT(customer[customer_id])
 		formatString: #,0
 		displayFolder: Core
@@ -33,8 +27,8 @@ table customer
 		displayFolder: Core
 		lineageTag: 52aba7ca-0458-4f0c-b921-461b011f43b2
 
-	/// Share of the revenue currently selected.
-	measure 'Revenue Share %' = DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALLSELECTED(customer)))
+	/// Share of the purchase value currently selected.
+	measure 'Purchase Value Share %' = DIVIDE([Recorded Purchase Value], CALCULATE([Recorded Purchase Value], ALLSELECTED(customer)))
 		formatString: 0.0%
 		displayFolder: Core
 		lineageTag: 4f9a3e36-a20f-4ad5-9d11-6e5aa1ce66a2
@@ -52,13 +46,13 @@ table customer
 		lineageTag: 5091919b-1d4c-491b-8bca-a7341952be08
 
 	/// Share of purchases with a discount.
-	measure 'Discounted Purchase %' = DIVIDE(COALESCE(CALCULATE([Sales], KEEPFILTERS(customer[discount_applied] = "Yes")), 0), [Sales])
+	measure 'Discounted Purchase %' = DIVIDE(COALESCE(CALCULATE([Customer Count], KEEPFILTERS(customer[discount_applied] = "Yes")), 0), [Customer Count])
 		formatString: 0.0%
 		displayFolder: Behavior
 		lineageTag: 2ea2f914-4f9c-4f37-b61c-fb32e4803d33
 
 	/// Share of purchases sent by Express.
-	measure 'Express Shipping %' = DIVIDE(COALESCE(CALCULATE([Sales], KEEPFILTERS(customer[shipping_type] = "Express")), 0), [Sales])
+	measure 'Express Shipping %' = DIVIDE(COALESCE(CALCULATE([Customer Count], KEEPFILTERS(customer[shipping_type] = "Express")), 0), [Customer Count])
 		formatString: 0.0%
 		displayFolder: Behavior
 		lineageTag: f6746bb2-c305-4431-8be9-c16995590d04

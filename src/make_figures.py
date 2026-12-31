@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from dataset import REPORTS, ROOT, load_clean
+from feature_engineering import LOYAL_ABOVE
 from insight_statistics import FILE_BLOCKS, mean_difference
 
 FIGURES = REPORTS / "figures"
@@ -36,12 +37,18 @@ def titled(ax: plt.Axes, title: str, subtitle: str) -> None:
                 textcoords="offset points", fontsize=13, weight="bold")
 
 
+def signed_dollars(value: float, _position: int) -> str:
+    sign = "-" if value < 0 else "+" if value > 0 else ""
+    return f"{sign}${abs(value):.0f}"
+
+
 def spend_differences(df: pd.DataFrame) -> plt.Figure:
     """Gap between each group's average purchase and that of all other customers."""
     rows = []
     for column, levels in SPEND_LEVELS.items():
-        # With two groups the second interval only mirrors the first.
-        for level in levels[:1] if len(levels) == 2 else levels:
+        # With only two groups, the second interval would mirror the first.
+        is_binary = len(levels) == 2
+        for level in levels[:1] if is_binary else levels:
             member = df[column].eq(level)
             spend = df["purchase_amount"]
             rows.append((level, *mean_difference(spend[member], spend[~member])))
@@ -60,7 +67,7 @@ def spend_differences(df: pd.DataFrame) -> plt.Figure:
     ax.set_yticks(list(labels), list(labels.values()))
     ax.invert_yaxis()
     ax.set_xlim(-8, 8)
-    ax.xaxis.set_major_formatter(lambda v, _: f"{'-' if v < 0 else '+' if v > 0 else ''}${abs(v):.0f}")
+    ax.xaxis.set_major_formatter(signed_dollars)
     ax.set_xlabel("Difference in average purchase from all other customers, with 95% interval")
     titled(ax, "Each group shown averages within $3 of all other customers",
            f"Overall average: ${df['purchase_amount'].mean():.2f}. "
@@ -95,7 +102,7 @@ def file_blocks(df: pd.DataFrame) -> plt.Figure:
 def previous_purchases(df: pd.DataFrame) -> plt.Figure:
     """Even spread of purchase counts, which fixes the size of the Loyal segment."""
     counts = df["previous_purchases"].value_counts().reindex(range(1, 51), fill_value=0)
-    loyal = counts.index > 10
+    loyal = counts.index > LOYAL_ABOVE
     fig, ax = plt.subplots(figsize=(8, 3.2))
     ax.bar(counts.index, counts, color=[BLUE if x else GRAY for x in loyal], width=0.8)
     ax.axhline(len(df) / 50, color=INK, linewidth=1, linestyle="--")
@@ -104,7 +111,8 @@ def previous_purchases(df: pd.DataFrame) -> plt.Figure:
     ax.set_xlabel("Previous purchases")
     ax.set_ylabel("Customers")
     titled(ax, "“Loyal” covers 80% of customers because counts are spread evenly",
-           "Blue: more than 10 previous purchases. Dashed line: an even spread from 1 to 50.")
+           f"Blue: more than {LOYAL_ABOVE} previous purchases. "
+           "Dashed line: an even spread from 1 to 50.")
     return fig
 
 

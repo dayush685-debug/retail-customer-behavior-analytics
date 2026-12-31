@@ -23,11 +23,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Total Revenue"
+                  "Property": "Recorded Purchase Value"
                 }
               },
-              "queryRef": "customer.Total Revenue",
-              "nativeQueryRef": "Total Revenue"
+              "queryRef": "customer.Recorded Purchase Value",
+              "nativeQueryRef": "Recorded Purchase Value"
             }
           ]
         }
@@ -156,7 +156,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Total Revenue for the current selection'"
+                  "Value": "'Recorded Purchase Value for the current selection'"
                 }
               }
             }

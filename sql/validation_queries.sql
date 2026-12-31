@@ -4,7 +4,7 @@
 SELECT 'Row count is 3,900' AS check_name, ABS(COUNT(*) - 3900) AS failures
 FROM customer
 UNION ALL
-SELECT 'Revenue is 233,081', ABS(SUM(purchase_amount) - 233081) FROM customer
+SELECT 'Purchase value is 233,081', ABS(SUM(purchase_amount) - 233081) FROM customer
 UNION ALL
 SELECT 'Imputed ratings are 37', ABS(COUNT(*) FILTER (WHERE is_rating_imputed) - 37)
 FROM customer
@@ -17,11 +17,11 @@ FROM customer AS c
 UNION ALL
 SELECT 'Segments follow the documented rule', COUNT(*)
 FROM customer
-WHERE customer_segment <> CASE
+WHERE customer_segment IS DISTINCT FROM CASE
     WHEN previous_purchases = 0 THEN 'First-Time'
     WHEN previous_purchases = 1 THEN 'New'
-    WHEN previous_purchases <= 10 THEN 'Returning'
-    ELSE 'Loyal'
+    WHEN previous_purchases BETWEEN 2 AND 10 THEN 'Returning'
+    WHEN previous_purchases > 10 THEN 'Loyal'
 END
 UNION ALL
 SELECT 'Each item has one category', COUNT(*)

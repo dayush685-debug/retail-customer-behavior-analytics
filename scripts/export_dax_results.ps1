@@ -6,8 +6,8 @@
 param([Parameter(Mandatory)][string]$AdomdPath)
 $ErrorActionPreference = 'Stop'
 
-$measures = 'Total Revenue', 'Sales', 'Customer Count', 'Average Purchase Amount',
-    'Average Review Rating', 'Revenue Share %', 'Subscription Customer Count',
+$measures = 'Recorded Purchase Value', 'Customer Count', 'Average Purchase Amount',
+    'Average Review Rating', 'Purchase Value Share %', 'Subscription Customer Count',
     'Subscription %', 'Discounted Purchase %', 'Express Shipping %', 'Repeat Buyer Count'
 $columns = 'gender', 'category', 'age_group', 'shipping_type', 'payment_method',
     'purchase_frequency_days', 'subscription_status', 'discount_applied', 'customer_segment'

@@ -15,12 +15,11 @@ from dataset import REPORTS, ROOT
 DAX_PATH = ROOT / "data" / "processed" / "dax_results.json"
 REPORT_PATH = REPORTS / "dax_validation.md"
 MEASURE_SQL = {
-    "Total Revenue": "SUM(purchase_amount)",
-    "Sales": "COUNT(customer_id)",
+    "Recorded Purchase Value": "SUM(purchase_amount)",
     "Customer Count": "COUNT(DISTINCT customer_id)",
     "Average Purchase Amount": "AVG(purchase_amount)",
     "Average Review Rating": "AVG(review_rating)",
-    "Revenue Share %": "SUM(purchase_amount) / SUM(SUM(purchase_amount)) OVER ()",
+    "Purchase Value Share %": "SUM(purchase_amount) / SUM(SUM(purchase_amount)) OVER ()",
     "Subscription Customer Count":
         "COUNT(DISTINCT customer_id) FILTER (WHERE subscription_status = 'Yes')",
     "Subscription %": "AVG((subscription_status = 'Yes')::int)",
@@ -62,7 +61,7 @@ def main() -> None:
             expected = query_sql(connection, slicer, column)
             actual = {str(r[column]) if column else "Total": r for r in item["rows"]}
             # DAX leaves out a total row when every measure is blank.
-            if not column and not actual and expected["Total"]["Sales"] == 0:
+            if not column and not actual and expected["Total"]["Customer Count"] == 0:
                 actual = {"Total": {}}
             if set(actual) != set(expected):
                 failures.append(f"{where}: groups {sorted(actual)} vs {sorted(expected)}")
@@ -71,8 +70,8 @@ def main() -> None:
                 for name in MEASURE_SQL:
                     compared[name] += 1
                     if not matches(name, row.get(name), expected[key][name]):
-                        failures.append(
-                            f"{where}, {key}, {name}: DAX {row.get(name)}, SQL {expected[key][name]}")
+                        failures.append(f"{where}, {key}, {name}: DAX {row.get(name)}, "
+                                        f"SQL {expected[key][name]}")
 
     total = sum(compared.values())
     lines = [

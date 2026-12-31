@@ -13,8 +13,8 @@ The dashboard is saved as a Power BI Project (`.pbip`), which stores the model a
 
 | Page | Contents |
 |---|---|
-| Executive Overview | Revenue, customers, average purchase, average rating; subscription status; revenue and average purchase by category |
-| Customer Behavior | Subscription, discount and express shares, repeat buyers; revenue and average purchase by age; gender, discount use, shipping, payment and frequency |
+| Executive Overview | Recorded purchase value, customers, average purchase, average rating; subscription status; purchase value and average purchase by category |
+| Customer Behavior | Subscription, discount and express shares, repeat buyers; purchase value and average purchase by age; gender, discount use, shipping, payment and frequency |
 
 The Subscription status, Gender, Category and Shipping type slicers are synchronized across both pages.
 
@@ -30,26 +30,25 @@ Power Query adds a few display columns. Two set the order of age groups and segm
 
 | Measure | Definition |
 |---|---|
-| Total Revenue | `SUM(customer[purchase_amount])` |
-| Sales | `COUNT(customer[customer_id])` |
+| Recorded Purchase Value | `SUM(customer[purchase_amount])` |
 | Customer Count | `DISTINCTCOUNT(customer[customer_id])` |
 | Average Purchase Amount | `AVERAGE(customer[purchase_amount])` |
 | Average Review Rating | `AVERAGE(customer[review_rating])` |
-| Revenue Share % | Group revenue divided by the revenue currently selected |
+| Purchase Value Share % | Group purchase value divided by the value currently selected |
 | Subscription Customer Count | Customers with a subscription |
 | Subscription % | Subscribers divided by all customers |
 | Discounted Purchase % | Discounted purchases divided by all purchases |
 | Express Shipping % | Express purchases divided by all purchases |
 | Repeat Buyer Count | Customers with more than five previous purchases |
 
-Total Customers and Average Customer Purchase are left out because they would repeat Customer Count and Average Purchase Amount.
+Recorded Purchase Value is not named revenue because the snapshot holds one purchase per customer and covers no defined period. There is no separate measure for the number of purchases, because it always equals Customer Count.
 
 Filtered measures use `KEEPFILTERS`, so a slicer is respected instead of replaced. For example, Subscription Customer Count is blank when the slicer is set to "No". Percentages use `COALESCE`, so a group with customers but no subscribers shows 0.0%, while a selection with no customers stays blank.
 
 ## Reading it correctly
 
-- Revenue follows group size. Compare it with the average purchase chart beside it before calling a group valuable.
-- All subscribers are discounted men, so selecting Female with a subscription returns no customers. This follows the order of the rows in the file and is not customer behavior. See [data and metrics](data_and_metrics.md).
+- Purchase value follows group size. Compare it with the average purchase chart beside it before calling a group valuable.
+- All subscribers are discounted men, so selecting Female with a subscription returns no customers. This follows the order of the rows in the file and is not customer behavior. See the [data dictionary](data_dictionary.md#evidence-that-the-data-is-generated).
 - Purchase frequency is what the label says, not a measured gap between orders.
 
 ## Validation

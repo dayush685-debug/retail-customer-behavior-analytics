@@ -42,11 +42,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Total Revenue"
+                  "Property": "Recorded Purchase Value"
                 }
               },
-              "queryRef": "customer.Total Revenue",
-              "nativeQueryRef": "Total Revenue"
+              "queryRef": "customer.Recorded Purchase Value",
+              "nativeQueryRef": "Recorded Purchase Value"
             },
             {
               "field": {
@@ -74,11 +74,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Sales"
+                  "Property": "Customer Count"
                 }
               },
-              "queryRef": "customer.Sales",
-              "nativeQueryRef": "Sales"
+              "queryRef": "customer.Customer Count",
+              "nativeQueryRef": "Customer Count"
             }
           ]
         }
@@ -93,7 +93,7 @@
                     "Entity": "customer"
                   }
                 },
-                "Property": "Sales"
+                "Property": "Customer Count"
               }
             },
             "direction": "Descending"
@@ -251,7 +251,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales by shipping type'"
+                  "Value": "'Customers by shipping type'"
                 }
               }
             },
@@ -296,7 +296,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bar chart of purchases by shipping type'"
+                  "Value": "'Bar chart of customers by shipping type'"
                 }
               }
             }
