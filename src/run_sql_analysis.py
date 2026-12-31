@@ -6,10 +6,11 @@ Usage: python src/run_sql_analysis.py
 import pandas as pd
 from sqlalchemy import text
 
-from database import ROOT, get_engine, read_named_queries
+from database import get_engine, read_named_queries
+from dataset import REPORTS, ROOT
 
 MAX_ROWS = 12
-REPORT_PATH = ROOT / "reports" / "sql_analysis_results.md"
+REPORT_PATH = REPORTS / "sql_analysis_results.md"
 
 
 def format_value(value: object) -> str:

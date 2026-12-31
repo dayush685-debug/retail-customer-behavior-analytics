@@ -13,8 +13,8 @@ The dashboard is saved as a Power BI Project (`.pbip`), which stores the model a
 
 | Page | Contents |
 |---|---|
-| Executive Overview | Revenue, customers, average purchase, average rating; subscription status; revenue and sales by category |
-| Customer Behavior | Subscription, discount and express shares, repeat buyers; age, gender, discount use, shipping, payment and frequency |
+| Executive Overview | Revenue, customers, average purchase, average rating; subscription status; revenue and average purchase by category |
+| Customer Behavior | Subscription, discount and express shares, repeat buyers; revenue and average purchase by age; gender, discount use, shipping, payment and frequency |
 
 The Subscription status, Gender, Category and Shipping type slicers are synchronized across both pages.
 
@@ -48,8 +48,8 @@ Filtered measures use `KEEPFILTERS`, so a slicer is respected instead of replace
 
 ## Reading it correctly
 
-- Revenue follows group size. Check the average purchase in the tooltip before calling a group valuable.
-- All subscribers are discounted men. Selecting Female with a subscription returns no customers, which is correct.
+- Revenue follows group size. Compare it with the average purchase chart beside it before calling a group valuable.
+- All subscribers are discounted men, so selecting Female with a subscription returns no customers. This follows the order of the rows in the file and is not customer behavior. See [data and metrics](data_and_metrics.md).
 - Purchase frequency is what the label says, not a measured gap between orders.
 
 ## Validation

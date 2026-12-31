@@ -2,11 +2,11 @@
 
 ## Setup
 
-This project uses its own PostgreSQL 18.7 server in `C:\RetailIQ-PostgreSQL`, on port 5433 and reachable only from this computer. It is separate from the older version 17 and 19 folders.
+The project was built on PostgreSQL 18.7 on port 5433. Any recent server works; set its details in `.env`.
 
 ```powershell
-# Start the server (needed after each restart of the computer)
-powershell -ExecutionPolicy Bypass -File scripts\local_postgres.ps1 start
+# Optional: start a portable server that is not installed as a service
+powershell -ExecutionPolicy Bypass -File scripts\local_postgres.ps1 start -Root <folder with pgsql and data>
 
 # First time only, on an empty server, after filling in .env
 .venv\Scripts\python scripts\create_database.py
@@ -21,7 +21,7 @@ powershell -ExecutionPolicy Bypass -File scripts\local_postgres.ps1 start
 
 ## Credentials
 
-Passwords were generated randomly and exist only in `.env` and `.env.admin`, which Git ignores. A connection string has this form:
+Passwords belong only in `.env`, which Git ignores. A connection string has this form:
 
 ```text
 postgresql+psycopg://user:password@host:port/database

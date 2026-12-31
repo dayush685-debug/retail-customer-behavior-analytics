@@ -1,6 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
-  "name": "sales_by_category",
+  "name": "average_by_category",
   "position": {
     "x": 844,
     "y": 192,
@@ -56,11 +56,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Average Purchase Amount"
+                  "Property": "Sales"
                 }
               },
-              "queryRef": "customer.Average Purchase Amount",
-              "nativeQueryRef": "Average Purchase Amount"
+              "queryRef": "customer.Sales",
+              "nativeQueryRef": "Sales"
             }
           ]
         },
@@ -74,11 +74,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Sales"
+                  "Property": "Average Purchase Amount"
                 }
               },
-              "queryRef": "customer.Sales",
-              "nativeQueryRef": "Sales"
+              "queryRef": "customer.Average Purchase Amount",
+              "nativeQueryRef": "Average Purchase Amount"
             }
           ]
         }
@@ -93,7 +93,7 @@
                     "Entity": "customer"
                   }
                 },
-                "Property": "Sales"
+                "Property": "Average Purchase Amount"
               }
             },
             "direction": "Descending"
@@ -251,7 +251,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales by product category (number of purchases)'"
+                  "Value": "'Average purchase by category (USD)'"
                 }
               }
             },
@@ -296,7 +296,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Column chart of number of purchases by product category'"
+                  "Value": "'Column chart of average purchase by product category'"
                 }
               }
             }

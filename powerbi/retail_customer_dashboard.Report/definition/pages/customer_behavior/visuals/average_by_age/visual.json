@@ -1,6 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
-  "name": "sales_by_age",
+  "name": "average_by_age",
   "position": {
     "x": 440,
     "y": 176,
@@ -56,11 +56,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Average Purchase Amount"
+                  "Property": "Sales"
                 }
               },
-              "queryRef": "customer.Average Purchase Amount",
-              "nativeQueryRef": "Average Purchase Amount"
+              "queryRef": "customer.Sales",
+              "nativeQueryRef": "Sales"
             }
           ]
         },
@@ -74,11 +74,11 @@
                       "Entity": "customer"
                     }
                   },
-                  "Property": "Sales"
+                  "Property": "Average Purchase Amount"
                 }
               },
-              "queryRef": "customer.Sales",
-              "nativeQueryRef": "Sales"
+              "queryRef": "customer.Average Purchase Amount",
+              "nativeQueryRef": "Average Purchase Amount"
             }
           ]
         }
@@ -251,7 +251,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales by age group (number of purchases)'"
+                  "Value": "'Average purchase by age group (USD)'"
                 }
               }
             },
@@ -296,7 +296,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bar chart of number of purchases by age group'"
+                  "Value": "'Bar chart of average purchase by age group'"
                 }
               }
             }

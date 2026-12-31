@@ -58,7 +58,7 @@ Failure counts are in parentheses.
 |---|---|
 | Age groups are in order without overlap | Pass |
 | Each age group holds 20% to 30% of customers | Pass |
-| Segments follow the approved rule | Pass |
+| Segments follow the documented rule | Pass |
 | Frequency days follow the mapping | Pass |
 | Same customers before and after | Pass |
 | Values other than ratings are unchanged | Pass |

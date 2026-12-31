@@ -6,8 +6,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 
 import load_to_postgres as loader
-from database import ROOT, get_engine, read_named_queries
-from run_pipeline import CLEAN_PATH
+from database import get_engine, read_named_queries
+from dataset import CLEAN_PATH, ROOT, load_clean
 
 QUERIES = read_named_queries(ROOT / "sql" / "business_analysis.sql")
 
@@ -25,7 +25,7 @@ def reader():
 def df() -> pd.DataFrame:
     if not CLEAN_PATH.exists():
         pytest.skip("Run src/run_pipeline.py first")
-    return pd.read_csv(CLEAN_PATH)
+    return load_clean()
 
 
 def run(reader, name: str) -> pd.DataFrame:
@@ -133,3 +133,25 @@ def test_supporting_queries(reader, df):
     frequency = run(reader, "s03_purchase_frequency")
     assert frequency.set_index("typical_interval_days")["customers"].to_dict() == (
         df.groupby("purchase_frequency_days").size().to_dict())
+
+
+def test_category_sales_per_product(reader, df):
+    grouped = df.groupby("category")
+    expected = grouped.size() / grouped["item_purchased"].nunique()
+    result = run(reader, "s02_revenue_by_category").set_index("category")["sales_per_product"]
+    assert result.to_dict() == pytest.approx(expected.to_dict(), abs=0.051)
+
+
+def test_headline_totals(reader, df):
+    row = run(reader, "s04_headline_totals").iloc[0]
+    assert (row["sales"], row["revenue"]) == (len(df), df["purchase_amount"].sum())
+    assert row["average_purchase"] == pytest.approx(df["purchase_amount"].mean(), abs=0.0051)
+    assert row["discounted_pct"] == pytest.approx(
+        100 * df["discount_applied"].eq("Yes").mean(), abs=0.051)
+
+
+def test_discounts_among_men(reader, df):
+    men = df[df["gender"] == "Male"].groupby("discount_applied")["purchase_amount"]
+    result = run(reader, "s05_discount_comparison_among_men").set_index("discount_applied")
+    assert result["revenue"].to_dict() == men.sum().to_dict()
+    assert result["average_purchase"].to_dict() == pytest.approx(men.mean().to_dict(), abs=0.0051)

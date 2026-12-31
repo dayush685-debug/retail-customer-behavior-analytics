@@ -4,11 +4,12 @@ import pandas as pd
 import pytest
 
 import data_cleaning as dc
+import dataset as ds
 import feature_engineering as fe
 import run_pipeline as rp
 import validation as v
 
-needs_data = pytest.mark.skipif(not rp.RAW_PATH.exists(), reason="raw dataset not downloaded")
+needs_data = pytest.mark.skipif(not ds.RAW_PATH.exists(), reason="raw dataset not downloaded")
 
 
 @pytest.fixture
@@ -39,7 +40,7 @@ def sample() -> pd.DataFrame:
 
 @pytest.fixture(scope="module")
 def real():
-    raw = dc.load_raw(rp.RAW_PATH)
+    raw = dc.load_raw(ds.RAW_PATH)
     cleaned, summary = dc.clean(raw)
     return dc.standardize_columns(raw), fe.add_features(cleaned), summary
 
@@ -176,7 +177,7 @@ def test_feature_checks_detect_a_wrong_segment(sample):
 
 @needs_data
 def test_raw_file_is_the_documented_version():
-    rp.verify_raw_file(rp.RAW_PATH)
+    rp.verify_raw_file(ds.RAW_PATH)
 
 
 @needs_data
@@ -187,7 +188,7 @@ def test_real_data_passes_every_check(real):
 
 
 @needs_data
-def test_real_data_matches_phase_0_totals(real):
+def test_real_data_matches_known_totals(real):
     _, after, summary = real
     assert after.shape == (3900, 21)
     assert after["purchase_amount"].sum() == 233_081
@@ -196,8 +197,8 @@ def test_real_data_matches_phase_0_totals(real):
 
 
 @needs_data
-@pytest.mark.skipif(not rp.CLEAN_PATH.exists(), reason="pipeline has not been run")
+@pytest.mark.skipif(not ds.CLEAN_PATH.exists(), reason="pipeline has not been run")
 def test_saved_csv_matches_a_fresh_run(real):
     _, after, _ = real
     expected = after.to_csv(index=False, lineterminator="\n").encode("utf-8")
-    assert rp.CLEAN_PATH.read_bytes() == expected
+    assert ds.CLEAN_PATH.read_bytes() == expected

@@ -73,7 +73,7 @@ def check_quality(df: pd.DataFrame) -> list[Check]:
 
 
 def _expected_segment(previous: int) -> str:
-    """Restate the approved rule independently of the pipeline's pd.cut call."""
+    """Restate the segment rule independently of the pipeline's pd.cut call."""
     if previous == 0:
         return "First-Time"
     if previous == 1:
@@ -94,7 +94,7 @@ def check_features(df: pd.DataFrame) -> list[Check]:
               overlaps + int(ages.isna().any(axis=None))),
         Check("Each age group holds 20% to 30% of customers",
               int((~shares.between(0.20, 0.30)).sum())),
-        Check("Segments follow the approved rule",
+        Check("Segments follow the documented rule",
               int((df["customer_segment"].astype(str) != segments).sum())),
         Check("Frequency days follow the mapping",
               int((df["purchase_frequency_days"] != days).sum())),

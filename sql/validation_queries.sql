@@ -15,7 +15,7 @@ UNION ALL
 SELECT 'No row contains a null', COUNT(*) FILTER (WHERE NOT (c IS NOT NULL))
 FROM customer AS c
 UNION ALL
-SELECT 'Segments follow the approved rule', COUNT(*)
+SELECT 'Segments follow the documented rule', COUNT(*)
 FROM customer
 WHERE customer_segment <> CASE
     WHEN previous_purchases = 0 THEN 'First-Time'

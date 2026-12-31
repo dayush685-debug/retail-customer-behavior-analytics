@@ -166,6 +166,7 @@ ORDER BY subscription_status;
 WITH category_totals AS (
     SELECT
         category,
+        COUNT(DISTINCT item_purchased) AS products,
         COUNT(customer_id) AS sales,
         SUM(purchase_amount) AS revenue,
         AVG(purchase_amount) AS average_purchase
@@ -174,7 +175,9 @@ WITH category_totals AS (
 )
 SELECT
     category,
+    products,
     sales,
+    ROUND(1.0 * sales / products, 1) AS sales_per_product,
     revenue,
     ROUND(average_purchase, 2) AS average_purchase,
     ROUND(100 * revenue / SUM(revenue) OVER (), 1) AS revenue_share_pct,
@@ -194,3 +197,26 @@ SELECT
 FROM customer
 GROUP BY purchase_frequency_days
 ORDER BY purchase_frequency_days;
+
+-- name: s04_headline_totals
+SELECT
+    COUNT(customer_id) AS sales,
+    SUM(purchase_amount) AS revenue,
+    ROUND(AVG(purchase_amount), 2) AS average_purchase,
+    ROUND(AVG(review_rating), 2) AS average_rating,
+    ROUND(100 * AVG((discount_applied = 'Yes')::int), 1) AS discounted_pct,
+    ROUND(100 * AVG((subscription_status = 'Yes')::int), 1) AS subscriber_pct
+FROM customer;
+
+-- name: s05_discount_comparison_among_men
+SELECT
+    discount_applied,
+    COUNT(customer_id) AS sales,
+    SUM(purchase_amount) AS revenue,
+    ROUND(AVG(purchase_amount), 2) AS average_purchase,
+    ROUND(100 * SUM(purchase_amount) / (SELECT SUM(purchase_amount) FROM customer), 1)
+        AS share_of_all_revenue_pct
+FROM customer
+WHERE gender = 'Male'
+GROUP BY discount_applied
+ORDER BY discount_applied;

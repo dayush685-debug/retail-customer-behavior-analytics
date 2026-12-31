@@ -9,10 +9,11 @@ import math
 
 from sqlalchemy import Connection, text
 
-from database import ROOT, get_engine
+from database import get_engine
+from dataset import REPORTS, ROOT
 
 DAX_PATH = ROOT / "data" / "processed" / "dax_results.json"
-REPORT_PATH = ROOT / "reports" / "dax_validation.md"
+REPORT_PATH = REPORTS / "dax_validation.md"
 MEASURE_SQL = {
     "Total Revenue": "SUM(purchase_amount)",
     "Sales": "COUNT(customer_id)",

@@ -112,7 +112,7 @@ def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningSummary]:
     df = standardize_columns(raw)
     validate_types(df)
 
-    # Only review_rating has an approved rule for missing values.
+    # Only review_rating has a rule for missing values; anything else needs a decision.
     missing = df.drop(columns="review_rating").isna().sum()
     if missing.any():
         raise ValueError(f"Unhandled missing values: {missing[missing > 0].to_dict()}")

@@ -114,12 +114,12 @@ First 12 of 839 rows.
 
 ## S02. Revenue by category
 
-| category | sales | revenue | average purchase | revenue share pct | cumulative share pct |
-|---|---|---|---|---|---|
-| Clothing | 1,737 | 104,264.00 | 60.03 | 44.7 | 44.7 |
-| Accessories | 1,240 | 74,200.00 | 59.84 | 31.8 | 76.6 |
-| Footwear | 599 | 36,093.00 | 60.26 | 15.5 | 92.1 |
-| Outerwear | 324 | 18,524.00 | 57.17 | 7.9 | 100.0 |
+| category | products | sales | sales per product | revenue | average purchase | revenue share pct | cumulative share pct |
+|---|---|---|---|---|---|---|---|
+| Clothing | 11 | 1,737 | 157.9 | 104,264.00 | 60.03 | 44.7 | 44.7 |
+| Accessories | 8 | 1,240 | 155.0 | 74,200.00 | 59.84 | 31.8 | 76.6 |
+| Footwear | 4 | 599 | 149.8 | 36,093.00 | 60.26 | 15.5 | 92.1 |
+| Outerwear | 2 | 324 | 162.0 | 18,524.00 | 57.17 | 7.9 | 100.0 |
 
 ## S03. Purchase frequency
 
@@ -130,3 +130,16 @@ First 12 of 839 rows.
 | 30 | Monthly | 553 | 59.33 |
 | 90 | Every 3 Months, Quarterly | 1,147 | 60.03 |
 | 365 | Annually | 572 | 60.17 |
+
+## S04. Headline totals
+
+| sales | revenue | average purchase | average rating | discounted pct | subscriber pct |
+|---|---|---|---|---|---|
+| 3,900 | 233,081.00 | 59.76 | 3.75 | 43.0 | 27.0 |
+
+## S05. Discount comparison among men
+
+| discount applied | sales | revenue | average purchase | share of all revenue pct |
+|---|---|---|---|---|
+| No | 975 | 58,479.00 | 59.98 | 25.1 |
+| Yes | 1,677 | 99,411.00 | 59.28 | 42.7 |

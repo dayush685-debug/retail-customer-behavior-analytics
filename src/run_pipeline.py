@@ -11,22 +11,20 @@ from pathlib import Path
 import pandas as pd
 
 from data_cleaning import CleaningSummary, clean, load_raw, standardize_columns
+from dataset import CLEAN_PATH, RAW_PATH, REPORTS, ROOT
 from feature_engineering import add_features
 from validation import Check, check_features, check_quality, check_reconciliation
 
-ROOT = Path(__file__).resolve().parents[1]
-RAW_PATH = ROOT / "data" / "raw" / "customershoppingbehavior.csv"
-CLEAN_PATH = ROOT / "data" / "processed" / "customer_behavior_cleaned.csv"
-REPORT_PATH = ROOT / "reports" / "data_quality_report.md"
+REPORT_PATH = REPORTS / "data_quality_report.md"
 RAW_SHA256 = "d1f0b8e906cde9d909361ea28f08b0f33e74659ed4a42cd1d747fd9db2ffa701"
 
 logger = logging.getLogger("pipeline")
 
 
 def verify_raw_file(path: Path) -> None:
-    """Stop if the raw file differs from the version documented in Phase 0."""
+    """Stop if the raw file is not the version this analysis was written for."""
     if not path.exists():
-        raise FileNotFoundError(f"Raw dataset not found: {path}")
+        raise FileNotFoundError(f"Raw dataset not found: {path}. See README, step 2.")
     if hashlib.sha256(path.read_bytes()).hexdigest() != RAW_SHA256:
         raise ValueError("The raw file does not match its documented SHA-256 hash.")
 

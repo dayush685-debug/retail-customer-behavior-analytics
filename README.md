@@ -1,59 +1,66 @@
 # Retail Customer Behavior Analytics
 
-An end-to-end analytics project that turns one raw file of 3,900 customer purchases into a validated PostgreSQL database, a two-page Power BI dashboard and tested business recommendations.
+Which customers, products and offers should a retailer focus on? This project works through that question from a raw file of 3,900 purchases to a tested recommendation, using Python, PostgreSQL, SQL and Power BI.
 
-> **The data is very probably synthetic.** This project demonstrates a method. The results do not describe real customers.
+**The answer: do not target any customer group on this evidence.** Average purchase does not clearly differ by age, gender, category or any of the 12 groupings tested. The file also shows strong signs of being generated, so the results demonstrate a method and do not describe real customers.
 
-![Executive Overview page of the Power BI dashboard](screenshots/executive_overview.png)
+![Difference between each group's average purchase and that of all other customers, with 95% intervals](reports/figures/spend_differences.png)
 
-## Results
+## Key findings
 
-- **No customer group clearly spends more.** The average purchase is $59.76, and none of 12 groupings (such as age, gender and category) shows a clear difference after correcting for multiple tests.
-- **Discounts show no sign of larger purchases.** They apply to 43.0% of purchases. Among men, the only group receiving them, discounted purchases average $0.70 less (95% interval: $2.59 less to $1.19 more).
-- **No woman has a subscription or a discount.** That is 0 of 1,248 women, so eligibility rules and data capture need checking first.
-- **Clothing leads because it has more products.** It brings 44.7% of revenue, but sales per product are similar in every category.
+- **Spend is similar everywhere.** The average purchase is $59.76. Season comes closest to a difference (Fall $61.56, Summer $58.41) but does not hold after adjusting for 12 tests (p = 0.098).
+- **Program data follows file order.** Subscribers are customer IDs 1 to 1,053, discounts 1 to 1,677 and men 1 to 2,652, without exception. No woman has a subscription or discount because women are the last rows in the file, so this is not a finding about customers.
+- **Discounted purchases are not larger.** Among men, they average $0.70 less than others (95% interval: $2.59 less to $1.19 more). The effect on the number of sales is unknown.
+- **Clothing leads on range.** It brings 44.7% of revenue with 11 of 25 products. Sales per product are similar in every category.
+- **"Loyal" does not identify loyal customers.** It covers 79.9% of them, almost exactly what its cut-off gives when purchase counts are spread evenly.
 
-Read more in the [project report](reports/project_report.md) ([PDF](reports/project_report.pdf)), the [leadership presentation](reports/presentation.pdf) or the [business insights](reports/business_insights.md).
+## Recommendations
 
-## Business problem
+1. **Trace how the gender, discount and subscription fields are filled** before using any program result.
+2. **Record dated orders with items, costs and list prices.** Retention, lifetime value and profit cannot be measured without them.
+3. **Test discounts with a random control group,** judged on margin and conversion.
+4. **Redefine loyalty** using recency and repeat orders.
 
-A retail company wants to increase revenue, improve engagement and use discounts better, but has no shared, reliable view of its customers. This project answers ten business questions and separates what the data shows from what still needs a test. See [business understanding](docs/business_understanding.md).
+The [project report](reports/project_report.md) ([PDF](reports/project_report.pdf)) has the evidence and reasoning. There is also a [leadership presentation](reports/presentation.pdf).
 
-## How it works
+## Data
+
+The file has 3,900 rows and 18 columns, with one recorded purchase per customer and no dates or costs. It comes from a [public GitHub repository](https://github.com/amlanmohanty1/customer-trends-data-analysis-SQL-Python-PowerBI) and matches the description of a synthetic [Kaggle dataset](https://www.kaggle.com/datasets/iamsouravbanerjee/customer-shopping-trends-dataset).
+
+The data is not included here because the right to redistribute it is unverified. Setup downloads it from its source. [Data and metrics](docs/data_and_metrics.md) covers columns, definitions and assumptions.
+
+## Method
 
 ```mermaid
 flowchart LR
-    A[Raw CSV] --> B[Python<br>clean and add features]
+    A[Raw CSV] --> B[Clean and validate]
     B --> C[(PostgreSQL)]
     C --> D[SQL analysis]
     C --> E[Power BI dashboard]
-    C --> F[Statistical tests]
-    D --> G[Report and presentation]
-    E --> G
-    F --> G
+    B --> F[Statistical tests]
 ```
 
-| Stage | Tools | Check |
-|---|---|---|
-| Clean and add features | Python, pandas | 26 quality checks pass |
-| Store | PostgreSQL, SQLAlchemy | Every cell compared with the cleaned file |
-| Analyze | SQL (CTEs, window functions) | Database tests |
-| Visualize | Power BI, DAX | 1,727 values match separate SQL calculations |
-| Test differences | NumPy permutation tests | Adjusted for multiple testing |
+| Step | Check |
+|---|---|
+| Fill 37 missing ratings with the category median, flag them, and drop one duplicate column | 26 quality and reconciliation checks; the pipeline writes nothing if one fails |
+| Load PostgreSQL in one transaction | Every cell compared with the cleaned file |
+| Answer ten business questions in SQL | Compared with separate pandas calculations |
+| Build the dashboard | 1,727 DAX values match SQL across 60 filter and breakdown combinations |
+| Test group differences | Permutation tests with Holm's adjustment |
 
-The project has 60 automated tests.
+## Dashboard
 
-## Dataset
+Revenue sits beside average purchase, so large groups are not mistaken for high-spending ones.
 
-The file has 3,900 rows and 18 columns, with one recorded purchase per customer. It comes from a [public GitHub repository](https://github.com/amlanmohanty1/customer-trends-data-analysis-SQL-Python-PowerBI) and matches the description of a synthetic [Kaggle dataset](https://www.kaggle.com/datasets/iamsouravbanerjee/customer-shopping-trends-dataset).
+![Executive Overview page](screenshots/executive_overview.png)
 
-**The data file is not included here** because the right to redistribute it is not verified. The setup steps download it from its source, and the pipeline stops if its checksum differs.
+![Customer Behavior page](screenshots/customer_behavior.png)
 
 ## Setup
 
-You need Python 3.13 and a PostgreSQL server. Version 18 was used here. Power BI Desktop is needed only for the dashboard. The commands are for Windows PowerShell, run from the project folder.
+You need Python 3.13 and a PostgreSQL server (built on version 18). Power BI Desktop is needed only for the dashboard. Commands are for Windows PowerShell, from the project folder.
 
-**1. Install the packages**
+**1. Install packages**
 
 ```powershell
 python -m venv .venv
@@ -67,72 +74,60 @@ New-Item -ItemType Directory -Force data\raw | Out-Null
 Invoke-WebRequest -UseBasicParsing -OutFile data\raw\customershoppingbehavior.csv -Uri https://raw.githubusercontent.com/amlanmohanty1/customer-trends-data-analysis-SQL-Python-PowerBI/c84947aa1b11942af00c8fce36ccd4c3e2c07f9c/customer_shopping_behavior.csv
 ```
 
-**3. Clean the data**
+**3. Clean the data and run the statistics** (no database needed)
 
 ```powershell
 .venv\Scripts\python src\run_pipeline.py
+.venv\Scripts\python src\insight_statistics.py
+.venv\Scripts\python src\make_figures.py
 ```
 
-**4. Set up the database**
+**4. Create the database**
 
-Copy `.env.example` to `.env`, set the port of your server and choose two passwords. Then create the roles and database, using your PostgreSQL administrator password:
+Copy `.env.example` to `.env`, set your server's port and choose two passwords. The script stops if the roles or database already exist.
 
 ```powershell
 $env:DB_ADMIN_PASSWORD = "<your postgres password>"
 .venv\Scripts\python scripts\create_database.py
 Remove-Item Env:DB_ADMIN_PASSWORD
-.venv\Scripts\python src\load_to_postgres.py
 ```
 
-The script stops if the roles or database already exist. `scripts\local_postgres.ps1` works only with the author's local server folder.
-
-**5. Run the analysis and tests**
+**5. Load the data, run the SQL analysis and test**
 
 ```powershell
+.venv\Scripts\python src\load_to_postgres.py
 .venv\Scripts\python src\run_sql_analysis.py
-.venv\Scripts\python src\insight_statistics.py
 .venv\Scripts\python -m pytest
 ```
 
-To rebuild the report PDF, run `.venv\Scripts\python scripts\build_report_pdf.py` (needs Edge or Chrome).
+Database tests are skipped if the server is not reachable. To rebuild the report PDF, run `scripts\build_report_pdf.py` (needs Edge or Chrome).
 
 **6. Open the dashboard**
 
-Open `powerbi\retail_customer_dashboard.pbip` in Power BI Desktop, select **Refresh** and sign in as `retail_reader`. The [dashboard guide](docs/dashboard_guide.md) has the details. The dashboard expects the server on port 5433, so change the data source settings if yours differs.
+Open `powerbi\retail_customer_dashboard.pbip`, select **Refresh** and sign in as `retail_reader`. The connection uses port 5433; change it in the data source settings if yours differs. See the [dashboard guide](docs/dashboard_guide.md).
 
-## Dashboard
-
-The Customer Behavior page shows who buys and on what terms. Filters for subscription, gender, category and shipping apply to both pages.
-
-![Customer Behavior page of the Power BI dashboard](screenshots/customer_behavior.png)
-
-## Project structure
+## Structure
 
 | Folder | Contents |
 |---|---|
-| `src/` | Cleaning, features, validation, loading, analysis and statistics |
-| `sql/` | Table definition, business queries, validation and performance tests |
-| `powerbi/` | Dashboard saved as text, so Git can track changes |
-| `notebooks/` | Data exploration |
-| `tests/` | Automated tests |
-| `scripts/` | Database setup, dashboard export and report PDF |
-| `docs/` | Guides to the [database](docs/database_guide.md), [SQL queries](docs/sql_query_guide.md) and [dashboard](docs/dashboard_guide.md) |
-| `reports/` | Report, presentation and generated results |
+| `src/` | Pipeline, database loading, SQL runner, statistics and figures |
+| `sql/` | Schema, business queries, data checks and an index experiment |
+| `notebooks/` | Data profile and the reasons behind cleaning decisions |
+| `powerbi/` | Dashboard as a text-based Power BI project |
+| `tests/` | Tests for cleaning, database, statistics and figures |
+| `reports/` | Report, presentation, figures and generated results |
+| `docs/` | [Data and metrics](docs/data_and_metrics.md), [database](docs/database_guide.md), [SQL](docs/sql_query_guide.md) and [dashboard](docs/dashboard_guide.md) guides |
+| `scripts/` | Database setup, DAX export and report PDF |
 
-## Limitations
+## Limitations and next steps
 
-- **One purchase per customer, with no dates or costs.** Growth, retention, lifetime value and profit cannot be measured.
-- **Links are not causes.** The data cannot show whether discounts or subscriptions change behavior.
-- **"No clear difference" does not mean equal.** Small differences may exist that this data cannot detect.
-- **"Loyal" is a proxy** based on a count of previous purchases.
+- The data is very probably generated, so no result should be applied to a real business.
+- One purchase per customer rules out baskets, trends and retention.
+- Every comparison is observational and says nothing about cause.
+- "No clear difference" does not mean equal. Between men and women, for example, only a gap of about $2.28 or more would be found reliably.
 
-## Next steps
-
-1. Add dated transactions to measure retention and lifetime value.
-2. Add costs and list prices to report profit.
-3. Test discounts with a random control group.
-4. Refresh the pipeline on a schedule and alert when a check fails.
+With dated order history, the next steps would be cohort retention, lifetime value and a star schema.
 
 ## License
 
-The code and documentation use the [MIT License](LICENSE). The license does not cover the dataset, which belongs to its original owner.
+Code and documentation use the [MIT License](LICENSE). It does not cover the dataset.

@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.engine import URL
 
-ROOT = Path(__file__).resolve().parents[1]
+from dataset import ROOT
 
 
 def get_engine(role: str) -> Engine:

@@ -40,7 +40,7 @@ desktop.ini
 .DS_Store
 .vscode/
 
-# Personal study notes
+# Private local files
 learning/
 
 # Power BI local cache and settings

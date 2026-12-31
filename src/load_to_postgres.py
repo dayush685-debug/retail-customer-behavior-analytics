@@ -10,8 +10,8 @@ import logging
 import pandas as pd
 from sqlalchemy import Connection, text
 
-from database import ROOT, get_engine, read_named_queries
-from run_pipeline import CLEAN_PATH
+from database import get_engine, read_named_queries
+from dataset import ROOT, load_clean
 
 logger = logging.getLogger("load")
 
@@ -33,9 +33,7 @@ def failed_checks(connection: Connection) -> list[str]:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    if not CLEAN_PATH.exists():
-        raise FileNotFoundError("Run src/run_pipeline.py first.")
-    df = pd.read_csv(CLEAN_PATH)
+    df = load_clean()
 
     with get_engine("owner").begin() as connection:
         connection.execute(text((ROOT / "sql" / "schema.sql").read_text(encoding="utf-8")))
