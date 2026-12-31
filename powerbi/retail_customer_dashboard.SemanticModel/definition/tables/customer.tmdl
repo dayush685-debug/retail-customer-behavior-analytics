@@ -1,0 +1,254 @@
+/// One row per customer: the latest recorded purchase. The data is very probably synthetic.
+table customer
+	lineageTag: 7aefbc75-0fad-43eb-976a-bace45dea165
+
+	/// Recorded purchase amount in this snapshot.
+	measure 'Total Revenue' = SUM(customer[purchase_amount])
+		displayFolder: Core
+		lineageTag: 0d772708-540d-4ba1-b43a-e630315c9aed
+
+		formatStringDefinition = """" & FORMAT(SELECTEDMEASURE(), "$#,0", "en-US") & """"
+
+	/// Number of recorded purchases. Equals Customer Count here because each customer has one row.
+	measure Sales = COUNT(customer[customer_id])
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: fb0b0a9c-f07f-432c-82ed-72ec9d61ae2d
+
+	/// Number of different customers.
+	measure 'Customer Count' = DISTINCTCOUNT(customer[customer_id])
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: 044cf009-bfcc-423f-822a-2f2fe351412b
+
+	/// Average recorded purchase.
+	measure 'Average Purchase Amount' = AVERAGE(customer[purchase_amount])
+		formatString: \$#,0.00
+		displayFolder: Core
+		lineageTag: 2e81cef0-5d5e-4e40-9294-be2ea40e5b96
+
+	/// Average rating, including 37 imputed values.
+	measure 'Average Review Rating' = AVERAGE(customer[review_rating])
+		formatString: 0.00
+		displayFolder: Core
+		lineageTag: 52aba7ca-0458-4f0c-b921-461b011f43b2
+
+	/// Share of the revenue currently selected.
+	measure 'Revenue Share %' = DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALLSELECTED(customer)))
+		formatString: 0.0%
+		displayFolder: Core
+		lineageTag: 4f9a3e36-a20f-4ad5-9d11-6e5aa1ce66a2
+
+	/// Customers with a subscription.
+	measure 'Subscription Customer Count' = CALCULATE([Customer Count], KEEPFILTERS(customer[subscription_status] = "Yes"))
+		formatString: #,0
+		displayFolder: Behavior
+		lineageTag: 30ae7308-9f10-400d-827a-a4e3a587425f
+
+	/// Share of customers with a subscription.
+	measure 'Subscription %' = DIVIDE(COALESCE([Subscription Customer Count], 0), [Customer Count])
+		formatString: 0.0%
+		displayFolder: Behavior
+		lineageTag: 5091919b-1d4c-491b-8bca-a7341952be08
+
+	/// Share of purchases with a discount.
+	measure 'Discounted Purchase %' = DIVIDE(COALESCE(CALCULATE([Sales], KEEPFILTERS(customer[discount_applied] = "Yes")), 0), [Sales])
+		formatString: 0.0%
+		displayFolder: Behavior
+		lineageTag: 2ea2f914-4f9c-4f37-b61c-fb32e4803d33
+
+	/// Share of purchases sent by Express.
+	measure 'Express Shipping %' = DIVIDE(COALESCE(CALCULATE([Sales], KEEPFILTERS(customer[shipping_type] = "Express")), 0), [Sales])
+		formatString: 0.0%
+		displayFolder: Behavior
+		lineageTag: f6746bb2-c305-4431-8be9-c16995590d04
+
+	/// Customers with more than five previous purchases.
+	measure 'Repeat Buyer Count' = CALCULATE([Customer Count], KEEPFILTERS(customer[previous_purchases] > 5))
+		formatString: #,0
+		displayFolder: Behavior
+		lineageTag: 576765ae-8cd6-4b29-841f-e3db1d18d6f6
+
+	column customer_id
+		dataType: int64
+		lineageTag: 8ff2d530-ef2d-482b-b1b3-9fdca692b3ad
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column age
+		dataType: int64
+		lineageTag: 2fe97dce-3ac7-4c57-8a0f-6c00d69a2f51
+		summarizeBy: none
+		sourceColumn: age
+
+	column gender
+		dataType: string
+		lineageTag: 773eb1cb-413a-4e48-a867-f5ce445efa8d
+		summarizeBy: none
+		sourceColumn: gender
+
+	column item_purchased
+		dataType: string
+		lineageTag: cf8a6751-08b7-4fcb-8886-6dc4b5ede270
+		summarizeBy: none
+		sourceColumn: item_purchased
+
+	column category
+		dataType: string
+		lineageTag: 1dadcb38-6470-4fee-89c4-9b48670bce08
+		summarizeBy: none
+		sourceColumn: category
+
+	column purchase_amount
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 223de757-39ee-414d-afe8-bdf15406c979
+		summarizeBy: none
+		sourceColumn: purchase_amount
+
+	column location
+		dataType: string
+		lineageTag: 68c8f206-2ab1-4b51-93f1-d825f4aad403
+		summarizeBy: none
+		sourceColumn: location
+
+	column size
+		dataType: string
+		lineageTag: 0f154aea-5bd7-4d15-be92-b6dc03f53de1
+		summarizeBy: none
+		sourceColumn: size
+
+	column color
+		dataType: string
+		lineageTag: 63ee018e-40e1-4364-a64a-c618c6536ed2
+		summarizeBy: none
+		sourceColumn: color
+
+	column season
+		dataType: string
+		lineageTag: 9579f8bc-256d-41cd-94e4-0f16ad299d43
+		summarizeBy: none
+		sourceColumn: season
+
+	column review_rating
+		dataType: double
+		lineageTag: 0ce92efe-825f-49a1-8645-46e75409109d
+		summarizeBy: none
+		sourceColumn: review_rating
+
+	column subscription_status
+		dataType: string
+		lineageTag: ba645b65-5abc-4cd9-baf4-804de20835de
+		summarizeBy: none
+		sourceColumn: subscription_status
+
+	column shipping_type
+		dataType: string
+		lineageTag: c9ba182e-769a-44bb-94b8-74688cbe53af
+		summarizeBy: none
+		sourceColumn: shipping_type
+
+	column discount_applied
+		dataType: string
+		lineageTag: b21f5ebe-27d1-4fad-9d7f-e754b994ee0a
+		summarizeBy: none
+		sourceColumn: discount_applied
+
+	column previous_purchases
+		dataType: int64
+		lineageTag: 0aa0d9fd-f71d-43d9-bec0-6e7f1aa34bae
+		summarizeBy: none
+		sourceColumn: previous_purchases
+
+	column payment_method
+		dataType: string
+		lineageTag: fd648ee3-9af4-44fa-be1a-6d244602d590
+		summarizeBy: none
+		sourceColumn: payment_method
+
+	column frequency_of_purchases
+		dataType: string
+		lineageTag: a6a29326-e87e-42a1-8405-421ed8c75768
+		summarizeBy: none
+		sourceColumn: frequency_of_purchases
+
+	/// True when the rating was missing and filled with the category median.
+	column is_rating_imputed
+		dataType: boolean
+		lineageTag: c12aff8b-7d18-4ed2-be55-80e3286818ab
+		summarizeBy: none
+		sourceColumn: is_rating_imputed
+
+	column age_group
+		dataType: string
+		lineageTag: 8bb77883-8c80-4dc0-b1cf-cf1e34a8165a
+		summarizeBy: none
+		sourceColumn: age_group
+		sortByColumn: age_group_order
+
+	/// Representative interval for the frequency label, not a measured gap between orders.
+	column purchase_frequency_days
+		dataType: int64
+		lineageTag: 39f74bf2-8219-47eb-9e43-9f782cf40286
+		summarizeBy: none
+		sourceColumn: purchase_frequency_days
+
+	/// Band of previous purchases. A proxy, not measured loyalty.
+	column customer_segment
+		dataType: string
+		lineageTag: 2861facb-5bf7-4f22-99f3-f17a7a44f9a2
+		summarizeBy: none
+		sourceColumn: customer_segment
+		sortByColumn: customer_segment_order
+
+	column age_group_order
+		dataType: int64
+		isHidden
+		lineageTag: 3f3a8663-67db-4690-9b9d-bc40e340788a
+		summarizeBy: none
+		sourceColumn: age_group_order
+
+	column customer_segment_order
+		dataType: int64
+		isHidden
+		lineageTag: ee2762a6-f14c-4f77-9785-62db67fff11f
+		summarizeBy: none
+		sourceColumn: customer_segment_order
+
+	/// Frequency labels with the same meaning combined, such as Quarterly and Every 3 Months.
+	column purchase_interval
+		dataType: string
+		lineageTag: 27645d65-3686-4e4d-a1ce-7364d3a74322
+		summarizeBy: none
+		sourceColumn: purchase_interval
+		sortByColumn: purchase_frequency_days
+
+	column subscriber_type
+		dataType: string
+		lineageTag: e36e32d9-5f72-41e2-aa06-5ea87fa2efac
+		summarizeBy: none
+		sourceColumn: subscriber_type
+
+	column discount_type
+		dataType: string
+		lineageTag: c24bcb34-52d7-42ea-b88f-dcbb0a8ee690
+		summarizeBy: none
+		sourceColumn: discount_type
+
+	partition customer = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Customer = Source{[Schema = "public", Item = "customer"]}[Data],
+				    AgeOrder = Table.AddColumn(Customer, "age_group_order", each List.PositionOf({"Young Adult", "Adult", "Middle-Aged", "Senior"}, [age_group])),
+				    SegmentOrder = Table.AddColumn(AgeOrder, "customer_segment_order", each List.PositionOf({"First-Time", "New", "Returning", "Loyal"}, [customer_segment])),
+				    Interval = Table.AddColumn(SegmentOrder, "purchase_interval", each if [purchase_frequency_days] = 7 then "Weekly" else if [purchase_frequency_days] = 14 then "Every 2 weeks" else if [purchase_frequency_days] = 30 then "Monthly" else if [purchase_frequency_days] = 90 then "Every 3 months" else if [purchase_frequency_days] = 365 then "Yearly" else error "Unknown interval"),
+				    Subscriber = Table.AddColumn(Interval, "subscriber_type", each if [subscription_status] = "Yes" then "Subscriber" else "Non-subscriber"),
+				    Discount = Table.AddColumn(Subscriber, "discount_type", each if [discount_applied] = "Yes" then "Discounted" else "No discount"),
+				    Typed = Table.TransformColumnTypes(Discount, {{"customer_id", Int64.Type}, {"age", Int64.Type}, {"purchase_amount", Currency.Type}, {"review_rating", type number}, {"previous_purchases", Int64.Type}, {"purchase_frequency_days", Int64.Type}, {"age_group_order", Int64.Type}, {"customer_segment_order", Int64.Type}, {"is_rating_imputed", type logical}, {"purchase_interval", type text}, {"subscriber_type", type text}, {"discount_type", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

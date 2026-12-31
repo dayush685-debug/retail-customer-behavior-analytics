@@ -1,0 +1,12 @@
+/// PostgreSQL server and port.
+expression Server = "localhost:5433" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2c5563b7-3f17-4ec6-882d-a664de2eb5d5
+
+	annotation PBI_ResultType = Text
+
+/// Database name.
+expression Database = "customer_behavior" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 341f32b5-c44e-41cf-97e6-0fdc8ffe0d4d
+
+	annotation PBI_ResultType = Text
+

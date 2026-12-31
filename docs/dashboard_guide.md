@@ -1,0 +1,64 @@
+# Dashboard Guide
+
+## Open the dashboard
+
+1. Start PostgreSQL: `powershell -ExecutionPolicy Bypass -File scripts\local_postgres.ps1 start`
+2. Open `powerbi\retail_customer_dashboard.pbip` in Power BI Desktop.
+3. Select **Refresh**. When asked for credentials, choose **Database** and enter `retail_reader` with the `DB_READER_PASSWORD` value from `.env`.
+4. If Power BI warns that the connection is not encrypted, select **OK**. The server accepts connections only from this computer.
+
+The dashboard is saved as a Power BI Project (`.pbip`), which stores the model and report as text so that Git can show what changed. To share a single file, use **File > Save as** and choose `.pbix`. A `.pbix` file contains the data, so do not publish it until redistribution rights are confirmed.
+
+## Pages
+
+| Page | Contents |
+|---|---|
+| Executive Overview | Revenue, customers, average purchase, average rating; subscription status; revenue and sales by category |
+| Customer Behavior | Subscription, discount and express shares, repeat buyers; age, gender, discount use, shipping, payment and frequency |
+
+The Subscription status, Gender, Category and Shipping type slicers are synchronized across both pages.
+
+## Data model
+
+The model has one table, `customer`, loaded in Import mode. This is sufficient because each row is one customer and one purchase; separate dimension tables would only repeat the same rows.
+
+With real transaction history, a star schema would be the right design: a `fact_sales` table with one row per order line, linked to `dim_customer`, `dim_product`, `dim_date` and `dim_shipping`.
+
+Power Query adds a few display columns. Two set the order of age groups and segments, `purchase_interval` combines labels with the same meaning, and `subscriber_type` and `discount_type` give readable chart labels.
+
+## Measures
+
+| Measure | Definition |
+|---|---|
+| Total Revenue | `SUM(customer[purchase_amount])` |
+| Sales | `COUNT(customer[customer_id])` |
+| Customer Count | `DISTINCTCOUNT(customer[customer_id])` |
+| Average Purchase Amount | `AVERAGE(customer[purchase_amount])` |
+| Average Review Rating | `AVERAGE(customer[review_rating])` |
+| Revenue Share % | Group revenue divided by the revenue currently selected |
+| Subscription Customer Count | Customers with a subscription |
+| Subscription % | Subscribers divided by all customers |
+| Discounted Purchase % | Discounted purchases divided by all purchases |
+| Express Shipping % | Express purchases divided by all purchases |
+| Repeat Buyer Count | Customers with more than five previous purchases |
+
+Total Customers and Average Customer Purchase are left out because they would repeat Customer Count and Average Purchase Amount.
+
+Filtered measures use `KEEPFILTERS`, so a slicer is respected instead of replaced. For example, Subscription Customer Count is blank when the slicer is set to "No". Percentages use `COALESCE`, so a group with customers but no subscribers shows 0.0%, while a selection with no customers stays blank.
+
+## Reading it correctly
+
+- Revenue follows group size. Check the average purchase in the tooltip before calling a group valuable.
+- All subscribers are discounted men. Selecting Female with a subscription returns no customers, which is correct.
+- Purchase frequency is what the label says, not a measured gap between orders.
+
+## Validation
+
+With the dashboard open and refreshed:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\export_dax_results.ps1 -AdomdPath <path to Microsoft.AnalysisServices.AdomdClient.dll>
+.venv\Scripts\python src\compare_dax_to_sql.py
+```
+
+This compares every measure with a separate SQL calculation, in total and by nine breakdowns, under six slicer combinations. The result is saved to `reports/dax_validation.md`.
