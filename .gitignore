@@ -1,0 +1,44 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+.pgpass
+pgpass.conf
+*.pem
+*.key
+secrets/
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data: redistribution rights are not verified
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+
+# Database backups
+*.dump
+*.backup
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+*.tmp
+*.bak
+~$*
+
+# Operating system and editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+
+# Personal study notes
+learning/
