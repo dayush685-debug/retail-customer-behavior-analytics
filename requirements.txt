@@ -1,0 +1,8 @@
+# Tested with Python 3.13.5. Database packages are added in Phase 2.
+pandas==2.3.2
+numpy==2.3.3
+matplotlib==3.10.8
+seaborn==0.13.2
+pytest==9.1.1
+ipykernel==7.1.0
+nbconvert==7.16.6
