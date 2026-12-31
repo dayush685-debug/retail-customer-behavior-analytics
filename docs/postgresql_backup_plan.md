@@ -1,6 +1,11 @@
 # PostgreSQL Backup Plan
 
-**Status:** Plan only. No backup has been taken and no command below has been run.
+**Status, 2026-12-31**
+
+- **Stage 1 done.** Both data directories were copied to `C:\Backups\PostgreSQL\2026-12-31`. Every file matched by SHA-256 hash (994 and 984 files). A second copy on another drive has not been made.
+- **Stage 2 not done.** The backups have not been opened by a server, so they are verified copies but not proven restorable.
+- **Stage 3 done** with PostgreSQL 18.7. See the [database guide](database_guide.md).
+
 **Rule:** The PostgreSQL 17 and 19 data directories must not be deleted, modified or started in place.
 
 ## Current state (read-only inspection, 2026-12-31)
